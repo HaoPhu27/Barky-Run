@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"barky","runtimeExecutable":"node","runtimeArgs":["tests/serve.js"],"port":5178}]}

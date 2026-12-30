@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barky Run</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="setup" class="setup">
+  <div class="poster" id="poster" aria-hidden="true"></div>
+  <form id="setupForm" class="setup-form">
+    <h1>Barky Run</h1>
+    <p>Năm chú chó chạy đua, cõng nhau quanh công viên. Đoán đúng con dẫn đầu để gom nhiều bánh nhất.</p>
+    <div class="count"><span id="countLabel">Số người chơi</span>
+      <button type="button" id="less" aria-label="Bớt một người">−</button>
+      <output id="count" aria-labelledby="countLabel">4</output>
+      <button type="button" id="more" aria-label="Thêm một người">+</button>
+    </div>
+    <ol id="seats" class="seats"></ol>
+    <div class="row"><button class="primary" type="submit" id="start" disabled>Đang tải mô hình…</button>
+    <button type="button" data-open="rules">Luật chơi</button></div>
+  </form>
+</main>
+
+<main id="game" class="game" hidden>
+  <header class="top">
+    <strong class="brand">Barky Run</strong><span id="legLabel"></span>
+    <span class="spacer"></span>
+    <button id="hint" aria-pressed="false">Gợi ý xác suất</button>
+    <button id="guideToggle" aria-pressed="true">Hướng dẫn</button>
+    <button id="view">Đặt lại góc nhìn</button>
+    <button id="speed" aria-label="Tốc độ hoạt hình">Tốc độ x1</button>
+    <button data-open="rules">Luật chơi</button>
+    <button id="quit">Ván mới</button>
+  </header>
+  <section class="field" aria-label="Đường đua"><div id="board"></div></section>
+  <aside class="side">
+    <ul id="players" class="players"></ul>
+    <section id="guide" class="guide" aria-label="Hướng dẫn trong ván" hidden></section>
+    <ol id="log" class="log" aria-live="polite" aria-label="Nhật ký"></ol>
+  </aside>
+  <section class="dock" aria-label="Hành động">
+    <div class="line"><p id="prompt" class="prompt"></p><button id="skip" hidden>Xếp nhanh</button></div>
+    <div id="dock"></div>
+  </section>
+</main>
+
+<dialog id="rules" class="rules" aria-label="Luật chơi"></dialog>
+<dialog id="modal"></dialog>
+
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/field3d.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/guide.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
