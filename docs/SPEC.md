@@ -100,3 +100,13 @@ BarkyAI.raceOdds(state, {samples=200, rng}) -> {dogId:{win,lose}}           // m
 BarkyAI.chooseAction(state, {rng}) -> action hợp lệ theo EV
 ```
 Trong mô phỏng, rút bóng từ state.dice cho tới khi còn 1 quả thì hết chặng, bỏ lại đủ 6 quả.
+
+## 9. Chơi online
+
+- `npm start` chạy `server/index.js`: phục vụ trang game và WebSocket `/ws` trên cùng cổng (`PORT`, mặc định 5178). `/healthz` cho Render.
+- Máy chủ giữ state thật, tự rút bóng và kiểm luật bằng `js/engine.js`. Trình duyệt chỉ gửi ý định và diễn lại events.
+- Trình duyệt gửi: `create{name}`, `join{code,name}`, `resume{code,token,soft}`, `bots{n}`, `start`, `act{action,seq}`, `again`, `leave`, `ping`.
+- Máy chủ gửi: `joined{code,token}`, `lobby`, `begin|sync|step{state,events?,you,seq,host,left}`, `presence{away,host}`, `bot{seat}`, `replaced`, `error{re,msg,gone}`.
+- Phiếu dự đoán và phiếu còn trong tay của người khác bị che (`dog: null`) cho tới khi hết ván.
+- Mỗi lượt 90 giây; rớt mạng thì 12 giây; hết giờ máy đi thay. Rời phòng thì máy giữ ghế tới hết ván.
+- Phòng chỉ nằm trong bộ nhớ: máy chủ khởi động lại là mất. Phòng không còn ai kết nối sẽ xoá sau 10 phút.

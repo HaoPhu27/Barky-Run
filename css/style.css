@@ -143,3 +143,18 @@ td:last-child,th:last-child { text-align:right; white-space:nowrap; }
   .show img { width:64px; } .rules > header, .rules > footer, #rulePage { padding-left:14px; padding-right:14px; }
 }
 .duo { display:flex; }
+
+/* Online */
+.pane { display:flex; flex-direction:column; gap:16px; }
+.modes { display:flex; gap:8px; }
+.pane label { display:grid; gap:4px; }
+.pane label input { border:2px solid var(--ink); border-radius:10px; padding:6px 10px; background:var(--card); min-width:0; }
+.join { align-items:flex-end; border-top:2px solid #2b2a3333; padding-top:14px; }
+#netCode { width:9em; text-transform:uppercase; font-weight:800; }
+.code { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:-12px; }
+.code b { font-size:40px; font-weight:900; line-height:1; }
+.who { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.who li { display:flex; justify-content:space-between; gap:10px; align-items:center; background:var(--card); border-radius:10px; padding:7px 12px; }
+.net-note:empty { display:none; }
+.net-note.bad, .clock[data-lost="1"] { color:#A8290C; }
+.clock { flex:none; margin-left:auto; font-weight:800; }

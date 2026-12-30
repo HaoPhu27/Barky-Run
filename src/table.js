@@ -54,6 +54,9 @@ export function makeTable({ scene, camera, canvas, host, controls, props, ids, c
     clearGroup(b); scene.remove(b);
   }
 
+  /* Người chơi đã nghiêng xô nhưng nước đi bị từ chối: trả xô về chỗ. */
+  function release() { if (primed || (tilt > 0 && !held)) { primed = false; moveBucket(HOME, 0, 260); } }
+
   /* ---- Thẻ vé ---- */
   const cards = {}, images = {};
   ids.forEach((id, i) => {
@@ -173,5 +176,5 @@ export function makeTable({ scene, camera, canvas, host, controls, props, ids, c
     Object.values(bins).forEach(b => { const s = chosen || (drag && drag.kind === 'bet') ? 1 + Math.sin(now / 160) * .05 : 1; b.scale.setScalar(s); });
     if (!held && !primed && tilt === 0) bucket.scale.setScalar(can.roll ? 1 + Math.sin(now / 300) * .02 : 1);
   }
-  return { sync, update, pour, takeCard, _where: { HOME, BOWL, BINS, TILE_HOME, cards, chips } };
+  return { sync, update, pour, release, takeCard, _where: { HOME, BOWL, BINS, TILE_HOME, cards, chips } };
 }

@@ -28,20 +28,20 @@
     last = s;
     toggle.setAttribute('aria-pressed', on); box.hidden = !on || !s;
     if (box.hidden) return;
-    const { view, state, myTurn, waiting } = s;
+    const { view, state, myTurn, waiting, you } = s;
     let title, body;
     if (view.phase === 'setup') {
       const placed = Object.values(view.track).flat(), racers = placed.filter(id => B.RACERS.some(r => r.id === id)).length, rogues = placed.length - racers;
       title = 'Xếp chỗ xuất phát';
-      body = list([[!waiting, 'Kéo xô đổ bóng vào bát'], [racers === 5, `5 chó đua vào ô 1–3 (${racers}/5)`], [rogues === 2, `Than và Bông vào ô 14–16 (${rogues}/2)`], [false, 'Bốc thăm người đi trước']]);
+      body = list([...(you !== null ? [] : [[!waiting, 'Kéo xô đổ bóng vào bát']]), [racers === 5, `5 chó đua vào ô 1–3 (${racers}/5)`], [rogues === 2, `Than và Bông vào ô 14–16 (${rogues}/2)`], [false, 'Bốc thăm người đi trước']]);
     } else if (view.phase === 'over') {
       title = 'Cuộc đua đã kết thúc'; body = '<p>Xem bảng tổng kết để biết phiếu nào đúng. Bấm Ván mới để chơi lại.</p>';
     } else {
-      const cur = view.players[view.current], me = cur.isAI ? view.players.find(p => !p.isAI) : cur;
+      const cur = view.players[view.current], me = you !== null ? view.players[you] : cur.isAI ? view.players.find(p => !p.isAI) : cur;
       const left = 5 - view.rolled.length;
       if (!me) { title = `Chặng ${view.leg}`; body = '<p>Ván này toàn máy chơi, bạn chỉ xem.</p>'; }
       else {
-        const bet = pile => state.bets[pile].some(b => b.player === me.id), humans = view.players.filter(p => !p.isAI).length;
+        const bet = pile => state.bets[pile].some(b => b.player === me.id), humans = you !== null ? 1 : view.players.filter(p => !p.isAI).length;
         title = humans > 1 ? `Việc của ${esc(me.name)}` : 'Việc của bạn';
         body = `<h4>Trong chặng ${view.leg} · còn ${left} quả bóng</h4>` + list([
           [me.tickets.length > 0, 'Lấy ít nhất một vé chặng'], [me.rollTickets > 0, 'Đổ bóng kiếm 1 bánh'], [!!me.tile, 'Đặt tấm lên đường đua'],

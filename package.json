@@ -3,12 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "start": "node server/index.js",
     "build": "node tools/build.mjs",
-    "test": "node --test tests/engine.test.js",
-    "serve": "node tests/serve.js"
+    "test": "node --test tests/engine.test.js tests/server.test.js"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
     "three": "^0.184.0"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

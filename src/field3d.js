@@ -354,7 +354,7 @@ async function init(el, handlers) {
 
 window.BarkyField = {
   init, place, enter, tiles, spots, balls, portraits,
-  table: s => table.sync(s), pour: (r, speed) => table.pour({ id: faceOf(r), value: r.value }, speed), takeCard: (id, ms) => table.takeCard(id, ms), cheer: x => crowd.cheer(x),
+  table: s => table.sync(s), release: () => table && table.release(), pour: (r, speed) => table.pour({ id: faceOf(r), value: r.value }, speed), takeCard: (id, ms) => table.takeCard(id, ms), cheer: x => crowd.cheer(x),
   resetView() { touched = false; frameCamera(); },
   _debug: () => ({ dogs, scene, camera, renderer, table, crowd })
 };

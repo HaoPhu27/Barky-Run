@@ -10,9 +10,11 @@
 <body>
 <main id="setup" class="setup">
   <div class="poster" id="poster" aria-hidden="true"></div>
-  <form id="setupForm" class="setup-form">
+  <section class="setup-form">
     <h1>Barky Run</h1>
     <p>Năm chú chó chạy đua, cõng nhau quanh công viên. Đoán đúng con dẫn đầu để gom nhiều bánh nhất.</p>
+    <div class="modes" role="group" aria-label="Cách chơi"><button type="button" id="modeLocal" aria-pressed="true">Chung một máy</button><button type="button" id="modeOnline" aria-pressed="false">Online</button></div>
+    <form id="setupForm" class="pane">
     <div class="count"><span id="countLabel">Số người chơi</span>
       <button type="button" id="less" aria-label="Bớt một người">−</button>
       <output id="count" aria-labelledby="countLabel">4</output>
@@ -21,7 +23,17 @@
     <ol id="seats" class="seats"></ol>
     <div class="row"><button class="primary" type="submit" id="start" disabled>Đang tải mô hình…</button>
     <button type="button" data-open="rules">Luật chơi</button></div>
-  </form>
+    </form>
+    <div id="onlinePane" class="pane" hidden>
+      <div id="entry" class="pane">
+        <label>Tên của bạn <input id="netName" maxlength="14" autocomplete="nickname" placeholder="Khách"></label>
+        <div class="row"><button type="button" class="primary" id="makeRoom" disabled>Tạo phòng mới</button><button type="button" data-open="rules">Luật chơi</button></div>
+        <form id="joinForm" class="row join"><label>Mã phòng <input id="netCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button id="joinRoom" disabled>Vào phòng</button></form>
+      </div>
+      <div id="lobby" class="pane" hidden></div>
+      <p id="netNote" class="net-note" role="status"></p>
+    </div>
+  </section>
 </main>
 
 <main id="game" class="game" hidden>
@@ -42,7 +54,7 @@
     <ol id="log" class="log" aria-live="polite" aria-label="Nhật ký"></ol>
   </aside>
   <section class="dock" aria-label="Hành động">
-    <div class="line"><p id="prompt" class="prompt"></p><button id="skip" hidden>Xếp nhanh</button></div>
+    <div class="line"><p id="prompt" class="prompt"></p><span id="clock" class="clock" role="timer"></span><button id="skip" hidden>Xếp nhanh</button></div>
     <div id="dock"></div>
   </section>
 </main>
@@ -56,5 +68,6 @@
 <script src="js/rules.js"></script>
 <script src="js/guide.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/online.js"></script>
 </body>
 </html>
