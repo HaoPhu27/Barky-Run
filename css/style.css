@@ -37,7 +37,9 @@ h1 { font-size:clamp(44px,6vw,76px); line-height:1; font-weight:900; letter-spac
 .side { border-left:3px solid var(--ink); display:flex; flex-direction:column; min-height:0; }
 .players { list-style:none; margin:0; padding:8px; display:grid; gap:5px; overflow:auto; flex:0 1 auto; }
 .players li { border:2px solid transparent; border-radius:10px; padding:4px 8px; background:var(--card); }
-.players li.now { border-color:var(--ink); background:#FFE9B5; }
+.players li.now { border-color:var(--ink); background:#FFC93C; }
+.players li.wait { background:none; padding:0 8px; font-size:13px; font-weight:500; }
+.turn { background:var(--ink); color:#fff; border-radius:6px; padding:1px 7px; }
 .pl { display:flex; justify-content:space-between; gap:8px; }
 .pl span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .pl b { white-space:nowrap; }

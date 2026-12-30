@@ -44,8 +44,9 @@
     $('players').innerHTML = view.players.map(p => {
       const now = view.phase === 'play' && p.id === view.current;
       return `<li class="${now ? 'now' : ''}"${now ? ' aria-current="true"' : ''}><div class="pl"><span>${esc(p.name)}${p.isAI ? ' (máy)' : net && p.id === net.you ? ' (bạn)' : net && net.away.includes(p.id) ? ' (mất kết nối)' : ''}</span><b>${p.coins} bánh</b></div>
-      <div class="held">${p.tickets.map(t => chip(t.dog, nameOf(t.dog) + ' ' + t.value)).join('')}${p.rollTickets ? `<span class="chip">Bóng ×${p.rollTickets}</span>` : ''}${p.tile ? `<span class="chip">Tấm ở ô ${p.tile.space}</span>` : ''}${p.cards.length < 5 ? `<span class="chip">Đã úp ${5 - p.cards.length} phiếu</span>` : ''}${p.partner !== null ? `<span class="chip">Đôi với ${esc(view.players[p.partner].name)}</span>` : ''}${pairs.includes(p.id) ? `<button class="pair" data-pair="${p.id}">Kết đôi</button>` : ''}</div></li>`;
+      <div class="held">${now ? '<span class="turn">Đang chơi</span>' : ''}${p.tickets.map(t => chip(t.dog, nameOf(t.dog) + ' ' + t.value)).join('')}${p.rollTickets ? `<span class="chip">Bóng ×${p.rollTickets}</span>` : ''}${p.tile ? `<span class="chip">Tấm ở ô ${p.tile.space}</span>` : ''}${p.cards.length < 5 ? `<span class="chip">Đã úp ${5 - p.cards.length} phiếu</span>` : ''}${p.partner !== null ? `<span class="chip">Đôi với ${esc(view.players[p.partner].name)}</span>` : ''}${pairs.includes(p.id) ? `<button class="pair" data-pair="${p.id}">Kết đôi</button>` : ''}</div></li>`;
     }).join('');
+    if (view.phase === 'setup') $('players').insertAdjacentHTML('afterbegin', '<li class="wait">Đang xếp chỗ, chưa tới lượt ai</li>');
     $('log').innerHTML = logLines.map(l => `<li>${l}</li>`).join('');
   }
 
@@ -82,7 +83,13 @@
       <button data-do="bet" ${legal.some(a => a.type === 'bet') ? '' : 'disabled'}>Dự đoán (nhất ${view.bets.winner.length}, bét ${view.bets.loser.length})</button></div></div>`;
   }
 
-  function render() { placeDogs(); drawField(); drawSide(); drawDock(); }
+  /* Ván đông người phải cuộn: luôn để người đang tới lượt trong tầm nhìn. Gọi sau cùng, khi bố cục đã ổn định. */
+  function showTurn() {
+    const ul = $('players'), cur = ul.querySelector('.now'); if (!cur) return;
+    const a = cur.getBoundingClientRect(), b = ul.getBoundingClientRect();
+    if (a.top < b.top) ul.scrollTop -= b.top - a.top + 8; else if (a.bottom > b.bottom) ul.scrollTop += a.bottom - b.bottom + 8;
+  }
+  function render() { placeDogs(); drawField(); drawSide(); drawDock(); showTurn(); }
 
   /* ---------- Diễn events ---------- */
   const say = html => { logLines.unshift(html); logLines.length = Math.min(logLines.length, 40); drawSide(); };
