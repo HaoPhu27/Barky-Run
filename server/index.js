@@ -43,6 +43,8 @@ function createServer(options = {}) {
       resume: m => enter(() => rooms.get(m.code).resume(m.token, send, !!m.soft)),
       leave: () => { if (seat) { seat.room.leave(seat.member); seat = null; } },
       bots: m => seat && seat.room.setBots(seat.member, m.n),
+      level: m => seat && seat.room.setLevel(seat.member, m.level),
+      chat: m => seat && seat.room.chat(seat.member, m.text),
       start: () => seat && seat.room.start(seat.member),
       again: () => seat && seat.room.again(seat.member),
       act: m => seat && seat.room.act(seat.member, m.action, m.seq),

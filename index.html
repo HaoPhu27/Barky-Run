@@ -21,6 +21,7 @@
       <button type="button" id="more" aria-label="Thêm một người">+</button>
     </div>
     <ol id="seats" class="seats"></ol>
+    <button type="button" id="resume" class="resume" disabled hidden></button>
     <div class="row"><button class="primary" type="submit" id="start" disabled>Đang tải mô hình…</button>
     <button type="button" data-open="rules">Luật chơi</button></div>
     </form>
@@ -31,6 +32,7 @@
         <form id="joinForm" class="row join"><label>Mã phòng <input id="netCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button id="joinRoom" disabled>Vào phòng</button></form>
       </div>
       <div id="lobby" class="pane" hidden></div>
+      <div id="chatLobby" hidden></div>
       <p id="netNote" class="net-note" role="status"></p>
     </div>
   </section>
@@ -40,21 +42,23 @@
   <header class="top">
     <strong class="brand">Barky Run</strong><span id="legLabel"></span>
     <span class="spacer"></span>
+    <button id="chatToggle" hidden>Trò chuyện</button>
     <button id="hint" aria-pressed="false">Gợi ý xác suất</button>
     <button id="guideToggle" aria-pressed="true">Hướng dẫn</button>
     <button id="view">Đặt lại góc nhìn</button>
+    <button id="quality" aria-label="Mức đồ họa">Đồ họa</button>
     <button id="speed" aria-label="Tốc độ hoạt hình">Tốc độ x1</button>
     <button data-open="rules">Luật chơi</button>
     <button id="quit">Ván mới</button>
   </header>
-  <section class="field" aria-label="Đường đua"><div id="board"></div></section>
+  <section class="field" aria-label="Đường đua"><div id="board"></div><div id="event" class="event" role="status" hidden></div></section>
   <aside class="side">
     <ul id="players" class="players"></ul>
     <section id="guide" class="guide" aria-label="Hướng dẫn trong ván" hidden></section>
-    <ol id="log" class="log" aria-live="polite" aria-label="Nhật ký"></ol>
+    <section id="chatGame" class="chat-side" aria-label="Trò chuyện" hidden></section>
   </aside>
   <section class="dock" aria-label="Hành động">
-    <div class="line"><p id="prompt" class="prompt"></p><span id="clock" class="clock" role="timer"></span><button id="skip" hidden>Xếp nhanh</button></div>
+    <div class="line"><p id="prompt" class="prompt" aria-live="polite"></p><span id="clock" class="clock" role="timer"></span><button id="skip" hidden>Xếp nhanh</button></div>
     <div id="dock"></div>
   </section>
 </main>

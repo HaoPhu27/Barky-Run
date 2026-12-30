@@ -5,7 +5,8 @@
   "scripts": {
     "start": "node server/index.js",
     "build": "node tools/build.mjs",
-    "test": "node --test tests/engine.test.js tests/server.test.js"
+    "test": "node --test tests/engine.test.js tests/server.test.js",
+    "simulate": "node tools/simulate.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

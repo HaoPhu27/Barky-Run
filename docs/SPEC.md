@@ -6,9 +6,10 @@ Tên, nhân vật, hình, bố cục, lời văn đều là bản gốc. Không 
 
 ## 1. Thành phần
 
-- Đường đua: 16 ô, vòng kín hình khúc xương trong công viên. Vạch xuất phát/đích nằm giữa ô 16 và ô 1.
-- 5 chó đua: `mochi` Mochi #E4572E, `bap` Bắp #F2B134, `reu` Rêu #4C9F70, `song` Sóng #3A86C8, `man` Mận #8E5BA6. Chạy 1→16.
-- 2 cún quậy: `than` Than (đen #2F2B2B), `bong` Bông (trắng #F7F3EA). Chạy ngược 16→1, không xếp hạng.
+- Đường đua: 24 ô (`Barky.TRACK`), vòng kín hình khúc xương trong công viên. Vạch xuất phát/đích nằm giữa ô 24 và ô 1.
+- Ô sự kiện: 5, 9, 13, 17, 21 (`Barky.EVENT_SPACES`). Bộ sự kiện: `Barky.EVENTS`.
+- 5 chó đua: `mochi` Mochi #E4572E, `bap` Bắp #F2B134, `reu` Rêu #4C9F70, `song` Sóng #3A86C8, `man` Mận #8E5BA6. Chạy 1→24.
+- 2 cún quậy: `than` Than (đen #2F2B2B), `bong` Bông (trắng #F7F3EA). Chạy ngược 24→1, không xếp hạng.
 - Hộp bóng: 6 quả. 5 quả màu ứng với 5 chó đua (mặt 1–3) và 1 quả xám (6 mặt: than 1–3, bong 1–3).
 - Vé chặng: mỗi chó đua 4 vé, giá trị 5,3,2,2 (lấy từ cao xuống).
 - Vé bóng: 5 vé mỗi chặng, mỗi vé 1 bánh.
@@ -18,15 +19,15 @@ Tên, nhân vật, hình, bố cục, lời văn đều là bản gốc. Không 
 ## 2. Chuẩn bị
 
 Đường đua trống. Tung mỗi chó đua 1–3, theo thứ tự ngẫu nhiên, đặt vào ô đó; trùng ô thì chồng lên trên.
-Mỗi cún quậy tung 1–3: đặt ở ô 17−n (16, 15, 14); trùng thì chồng lên.
+Mỗi cún quậy tung 1–3: đặt ở ô 25−n (24, 23, 22); trùng thì chồng lên.
 Các lần tung này không tính vào chặng 1: bỏ đủ 6 quả lại vào xô, rồi bốc thăm người đi trước (nguồn luật ghi khác nhau về người đi trước).
 `state.setup = [{dog,value,space}]` ghi thứ tự để giao diện diễn lại.
 
 ## 3. Lượt chơi – bắt buộc chọn đúng một
 
 1. `ticket`: lấy vé chặng cao nhất còn lại của một chó đua.
-2. `tile`: đặt (hoặc dời/lật) tấm của mình. Ô phải trống chó, không phải ô 1, không có tấm khác, không kề tấm của người khác
-   (ô 16 và ô 1 coi là kề nhau, nhưng ô 1 vốn không đặt được). Tấm cũ của chính mình bỏ qua khi xét. Dời phải khác trạng thái hiện tại (khác ô hoặc khác mặt).
+2. `tile`: đặt (hoặc dời/lật) tấm của mình. Ô phải trống chó, không phải ô 1, không phải ô sự kiện, không có tấm khác, không kề tấm của người khác
+   (ô 1 vốn không đặt được). Tấm cũ của chính mình bỏ qua khi xét. Dời phải khác trạng thái hiện tại (khác ô hoặc khác mặt).
 3. `roll`: lấy 1 vé bóng, rút ngẫu nhiên một quả chưa ra, tung, di chuyển.
 4. `bet`: úp phiếu một chó đua vào chồng `winner` (nhất chung cuộc) hoặc `loser` (bét chung cuộc). Mỗi phiếu dùng một lần cả ván, không rút lại.
 5. `partner` (chỉ ván 6–8 người): kết đôi với một người chưa có đôi, không được từ chối, tan khi hết chặng.
@@ -34,15 +35,23 @@ Các lần tung này không tính vào chặng 1: bỏ đủ 6 quả lại vào 
 ## 4. Di chuyển
 
 - Chó di chuyển mang theo mọi con phía trên. Tới ô có chó: cả nhóm chồng LÊN TRÊN.
-- Cún quậy đi ngược; cũng mang theo mọi con trên lưng; từ ô 1 lùi tiếp thành ô 16.
+- Cún quậy đi ngược; cũng mang theo mọi con trên lưng; từ ô 1 lùi tiếp thành ô 24.
 - Quả xám chọn con theo màu, trừ hai ngoại lệ (xét theo thứ tự):
   a. Một cún quậy nằm NGAY trên lưng con kia: di chuyển con ở trên.
   b. Chỉ đúng một cún quậy đang cõng chó đua (có ít nhất một chó đua ở phía trên nó): di chuyển con đó, bất kể màu.
 - Dừng ở ô có tấm: chủ tấm nhận ngay 1 bánh. `treat`: nhóm đi thêm 1 ô theo hướng của con dẫn (con đang di chuyển), chồng LÊN TRÊN chó ở ô mới.
   `mud`: nhóm lùi 1 ô ngược hướng, chui xuống DƯỚI chó đang ở ô mới. Không kích hoạt tấm thứ hai.
 - Vượt vạch: bất kỳ con nào qua vạch, xuôi hay ngược, thì cuộc đua dừng ngay (`state.finished`), không xét tấm ở ô dừng.
-  `laps` chỉ dùng để xếp hạng: chó đua qua vạch xuôi +1, bị cún quậy cõng qua vạch ngược −1 (nên xếp bét). Tiến trình = lap*16 + ô.
+  `laps` chỉ dùng để xếp hạng: chó đua qua vạch xuôi +1, bị cún quậy cõng qua vạch ngược −1 (nên xếp bét). Tiến trình = lap*24 + ô.
 - Thứ hạng: tiến trình lớn hơn đứng trước; bằng nhau thì con ở cao hơn trong chồng đứng trước. Bỏ qua cún quậy.
+
+### Ô sự kiện
+
+- Kích hoạt khi nhóm dừng ở ô sự kiện, kể cả do tấm đẩy vào. Rút ngẫu nhiên từ `EVENTS`, bỏ sự kiện vừa ra và sự kiện vô tác dụng.
+- `self`: tác động lên con dẫn và các con nó cõng. `all`: tác động lên các con khác.
+- Hiệu ứng không kích hoạt tấm hay sự kiện khác. Lùi do sự kiện dừng ở vạch xuất phát (chó đua: ô 1, cún quậy: ô 24). Tiến qua vạch thì cuộc đua dừng.
+- `state.asleep`: con đang ngủ; lần bóng gọi kế tiếp chỉ thức dậy, vẫn tính là một lần đổ bóng.
+- Events: `{type:'event',id,dog,space}`, `{type:'settle',track,asleep}` (vị trí cuối sau hiệu ứng), `{type:'wake',dog,asleep}`.
 
 ## 5. Tính điểm chặng (sau vé bóng thứ 5, hoặc khi có chó về đích)
 
@@ -61,12 +70,12 @@ Nhiều bánh nhất thắng; bằng nhau thì cùng thắng.
 Hàm thuần: không đụng DOM, state là JSON thuần (clone được bằng JSON), không dùng Math.random khi truyền rng.
 
 ```
-Barky.RACERS = [{id,name,color}] ×5 ; Barky.ROGUES = [{id,name,color}] ×2 ; Barky.TRACK = 16
+Barky.RACERS = [{id,name,color}] ×5 ; Barky.ROGUES = [{id,name,color}] ×2 ; Barky.TRACK = 24
 Barky.createGame({players:[{name,isAI}], rng}) -> state
 state = {
   players:[{id:0..n-1, name, isAI, coins, tile:null|{space,side}, cards:[racerId...] (còn trong tay), tickets:[{dog,value}], rollTickets:0}],
   current: idx, leg: 1, turn: 1,
-  track: { 1:[ids từ DƯỚI lên TRÊN], ..., 16:[...] },   // đủ 16 khoá
+  track: { 1:[ids từ DƯỚI lên TRÊN], ..., 24:[...] },   // đủ 24 khoá
   laps: {mochi:0,...}  // chỉ chó đua
   dice: ['mochi','bap','reu','song','man','grey'] còn trong hộp,
   rolled: [{die,dog,value}]   // dog = con thật sự di chuyển; die = màu quả ; thêm face:'than'|'bong' nếu die=grey
@@ -110,3 +119,12 @@ Trong mô phỏng, rút bóng từ state.dice cho tới khi còn 1 quả thì h�
 - Phiếu dự đoán và phiếu còn trong tay của người khác bị che (`dog: null`) cho tới khi hết ván.
 - Mỗi lượt 90 giây; rớt mạng thì 12 giây; hết giờ máy đi thay. Rời phòng thì máy giữ ghế tới hết ván.
 - Phòng chỉ nằm trong bộ nhớ: máy chủ khởi động lại là mất. Phòng không còn ai kết nối sẽ xoá sau 10 phút.
+- Trò chuyện: `chat{text}` lên, `chat{lines,all?}` xuống; tối đa 120 ký tự, cách nhau 1 giây, giữ 40 dòng. Trình độ máy: `level{easy|normal|hard}` (chủ phòng).
+
+## 10. Tiện ích
+
+- `players[i].earned`: bánh theo nguồn (`tickets, rolls, tiles, partner, bets, floor`), dùng cho bảng cuối ván. 3 + tổng = `coins`.
+- `players[i].level`: trình độ máy, xem `BarkyAI.LEVELS`.
+- Ván chung máy tự lưu vào `localStorage['barky-save']` sau mỗi lượt.
+- `npm run simulate [số ván]`: cho máy tự đấu để đo độ dài ván, cân bằng chó, trình độ máy và sự kiện.
+- Mức đồ họa (`QUALITY` trong `src/field3d.js`): `high`, `medium`, `low`; tự động hạ một mức khi dưới 42 hình/giây trong 2 giây. Lựa chọn lưu ở `localStorage['barky-look']`. Mức nhẹ tắt bóng đổ, vẽ ở 75% độ phân giải, giới hạn 30 hình/giây, khán giả bớt một nửa và ngồi yên.

@@ -21,8 +21,8 @@ const eventsFor = (events, you) => events.map(e => (e.type === 'bet' && e.player
 
 /* Thời gian các trình duyệt cần để diễn xong, để máy không đi dồn dập. */
 function playTime(events) {
-  return events.reduce((t, e) => t + ({ ticket: 400, tile: 550, bet: 400, partner: 550, roll: 2350, tileHit: 320, legEnd: 6000 }[e.type] || 0)
-    + (e.type === 'move' ? 220 + 420 * Math.min((e.to - e.from + 16) % 16, (e.from - e.to + 16) % 16) : 0), 700);
+  return events.reduce((t, e) => t + ({ ticket: 400, tile: 550, bet: 400, partner: 550, roll: 2350, tileHit: 320, event: 3000, settle: 950, wake: 900, legEnd: 6000 }[e.type] || 0)
+    + (e.type === 'move' ? 220 + 420 * Math.min((e.to - e.from + B.TRACK) % B.TRACK, (e.from - e.to + B.TRACK) % B.TRACK) : 0), 700);
 }
 const setupTime = state => 2200 + state.setup.reduce((t, s) => t + 1650 + 380 * s.value, 0);
 
@@ -45,7 +45,7 @@ class Rooms {
 }
 
 class Room {
-  constructor(owner, code) { Object.assign(this, { owner, code, members: [], bots: 2, state: null, seq: 0, timer: null, deadline: 0, empty: null }); }
+  constructor(owner, code) { Object.assign(this, { owner, code, members: [], bots: 2, level: 'normal', lines: [], state: null, seq: 0, timer: null, deadline: 0, empty: null }); }
 
   get host() { return this.members.find(m => m.send) || this.members[0]; }
   join(name, send) {
@@ -53,7 +53,7 @@ class Room {
     if (this.members.length >= MAX_SEATS) throw new Error('Phòng đã đủ 8 người');
     const m = { token: crypto.randomBytes(16).toString('hex'), name: cleanName(name), send, seat: null, left: false };
     this.members.push(m); this.bots = Math.min(this.bots, MAX_SEATS - this.members.length);
-    this.keep(); m.send({ t: 'joined', code: this.code, token: m.token }); this.lobby();
+    this.keep(); m.send({ t: 'joined', code: this.code, token: m.token }); m.send({ t: 'chat', all: true, lines: this.lines }); this.lobby();
     return { room: this, member: m };
   }
   resume(token, send, soft) {
@@ -62,7 +62,7 @@ class Room {
     if (m.send && soft) throw Object.assign(new Error('Chỗ này đang mở ở tab khác'), { gone: true });
     if (m.send) m.send({ t: 'replaced' });
     m.send = send; clearTimeout(m.drop); this.keep();
-    m.send({ t: 'joined', code: this.code, token: m.token });
+    m.send({ t: 'joined', code: this.code, token: m.token }); m.send({ t: 'chat', all: true, lines: this.lines });
     if (this.state) { this.schedule(this.owner.pace * 500); m.send({ t: 'sync', ...this.pack(m) }); this.presence(); } else this.lobby();
     return { room: this, member: m };
   }
@@ -92,7 +92,7 @@ class Room {
   }
 
   toAll(make) { this.members.forEach(m => { if (m.send) m.send(make(m)); }); }
-  lobby() { this.toAll(m => ({ t: 'lobby', code: this.code, bots: this.bots, host: m === this.host, members: this.members.map(x => ({ name: x.name, host: x === this.host, online: !!x.send, you: x === m })) })); }
+  lobby() { this.toAll(m => ({ t: 'lobby', code: this.code, bots: this.bots, level: this.level, host: m === this.host, members: this.members.map(x => ({ name: x.name, host: x === this.host, online: !!x.send, you: x === m })) })); }
   presence() { this.toAll(m => ({ t: 'presence', host: m === this.host, away: this.members.filter(x => !x.send && x.seat !== null).map(x => x.seat) })); }
   pack(m) { return { state: stateFor(this.state, m.seat), you: m.seat, seq: this.seq, host: m === this.host, left: Math.max(0, this.deadline - Date.now()) }; }
   needHost(m) { if (m !== this.host) throw new Error('Chỉ chủ phòng làm được việc này'); }
@@ -101,13 +101,21 @@ class Room {
     this.needHost(m); if (this.state) return;
     this.bots = Math.max(0, Math.min(MAX_SEATS - this.members.length, Math.trunc(Number(n)) || 0)); this.lobby();
   }
+  setLevel(m, level) { this.needHost(m); if (!this.state && Object.hasOwn(AI.LEVELS, level)) { this.level = level; this.lobby(); } }
+  /* Tối đa 120 ký tự, mỗi người cách nhau 1 giây; giữ 40 dòng cuối cho người vào lại. */
+  chat(m, text) {
+    const clean = String(text ?? '').replace(/\p{C}/gu, ' ').trim().slice(0, 120), now = Date.now();
+    if (!clean || now - (m.said || 0) < 1000) return;
+    m.said = now; const line = { name: m.name, text: clean }; this.lines = [...this.lines, line].slice(-40);
+    this.toAll(() => ({ t: 'chat', lines: [line] }));
+  }
   start(m) {
     this.needHost(m); if (this.state) return;
     const total = this.members.length + this.bots;
     if (total < MIN_SEATS) throw new Error('Cần ít nhất 3 người, thêm bạn hoặc thêm máy');
     const names = ['Khoai', 'Bưởi', 'Cà Phê', 'Đậu', 'Gừng', 'Mít', 'Sả', 'Chanh'].filter(n => !this.members.some(x => x.name === n));
     this.members.forEach((x, i) => { x.seat = i; });
-    this.state = B.createGame({ players: [...this.members.map(x => ({ name: x.name, isAI: false })), ...names.slice(0, this.bots).map(name => ({ name, isAI: true }))], rng });
+    this.state = B.createGame({ players: [...this.members.map(x => ({ name: x.name, isAI: false })), ...names.slice(0, this.bots).map(name => ({ name, isAI: true, level: this.level }))], rng });
     this.seq = 0; this.schedule(this.owner.pace * setupTime(this.state));
     this.toAll(x => ({ t: 'begin', ...this.pack(x) })); this.presence();
   }

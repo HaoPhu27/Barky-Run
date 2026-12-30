@@ -33,7 +33,7 @@
     if (view.phase === 'setup') {
       const placed = Object.values(view.track).flat(), racers = placed.filter(id => B.RACERS.some(r => r.id === id)).length, rogues = placed.length - racers;
       title = 'Xếp chỗ xuất phát';
-      body = list([...(you !== null ? [] : [[!waiting, 'Kéo xô đổ bóng vào bát']]), [racers === 5, `5 chó đua vào ô 1–3 (${racers}/5)`], [rogues === 2, `Than và Bông vào ô 14–16 (${rogues}/2)`], [false, 'Bốc thăm người đi trước']]);
+      body = list([...(you !== null ? [] : [[!waiting, 'Kéo xô đổ bóng vào bát']]), [racers === 5, `5 chó đua vào ô 1–3 (${racers}/5)`], [rogues === 2, `Than và Bông vào ô ${B.TRACK - 2}–${B.TRACK} (${rogues}/2)`], [false, 'Bốc thăm người đi trước']]);
     } else if (view.phase === 'over') {
       title = 'Cuộc đua đã kết thúc'; body = '<p>Xem bảng tổng kết để biết phiếu nào đúng. Bấm Ván mới để chơi lại.</p>';
     } else {

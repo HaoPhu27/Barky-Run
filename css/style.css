@@ -45,8 +45,6 @@ h1 { font-size:clamp(44px,6vw,76px); line-height:1; font-weight:900; letter-spac
 .pl b { white-space:nowrap; }
 .held { display:flex; flex-wrap:wrap; gap:4px; font-size:12px; align-items:center; }
 .chip { border:1.5px solid var(--ink); border-radius:6px; padding:0 6px; background:var(--c,#fff); color:var(--t,var(--ink)); }
-.log { list-style:none; margin:0; padding:8px 12px; border-top:3px solid var(--ink); overflow:auto; flex:1 1 90px; min-height:70px; font-size:13px; font-weight:500; }
-.log li:first-child { font-weight:700; }
 
 .dock { grid-column:1/-1; border-top:3px solid var(--ink); padding:8px 14px 12px; }
 .prompt { min-height:1.4em; }
@@ -91,7 +89,7 @@ td:last-child,th:last-child { text-align:right; white-space:nowrap; }
   .game { height:auto; min-height:100vh; grid-template:none / minmax(0,1fr); }
   .field { height:min(78vw,60vh); }
   .side { border-left:0; border-top:3px solid var(--ink); } .players { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .side { order:3; } .log { max-height:150px; flex:none; }
+  .side { order:3; }
   .top .spacer { flex-basis:100%; }
   .acts { grid-template-columns:repeat(2,minmax(0,1fr)); } .dock { padding:8px; }
   .ticket { grid-template-columns:44px 1fr auto; padding:5px 7px; } .ticket img { width:44px; } .ticket .val { font-size:26px; }
@@ -160,3 +158,41 @@ td:last-child,th:last-child { text-align:right; white-space:nowrap; }
 .net-note:empty { display:none; }
 .net-note.bad, .clock[data-lost="1"] { color:#A8290C; }
 .clock { flex:none; margin-left:auto; font-weight:800; }
+
+/* Thẻ sự kiện */
+.event { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; perspective:900px; padding:12px; }
+.ecard { width:min(300px,86%); background:#1F8A8C; color:#fff; border:3px solid var(--ink); border-radius:18px; padding:14px 18px 16px; text-align:center; animation:flip .45s ease-out; }
+.event.all .ecard { background:#B8452B; }
+.ecard img { width:130px; display:block; margin:6px auto 2px; }
+.ecard b { display:block; font-size:25px; font-weight:900; line-height:1.15; }
+.ecard p { font-size:16px; font-weight:600; margin:6px 0 10px; }
+.ecard small { font-size:13px; font-weight:600; }
+@keyframes flip { from { transform:rotateY(90deg) scale(.8); } }
+@media (max-width:760px) { .ecard { padding:8px 12px 10px; } .ecard img { width:74px; } .ecard b { font-size:20px; } .ecard p { font-size:14px; margin:4px 0; } }
+@media (prefers-reduced-motion:reduce) { .ecard { animation:none; } }
+#rulePage h4 { margin:12px 0 6px; font-size:16px; }
+.deck { columns:2; column-gap:22px; font-size:15px; } .deck dt, .deck dd { break-inside:avoid; } .deck dt { break-after:avoid; }
+@media (max-width:560px) { .deck { columns:1; } }
+
+/* Bánh vừa thêm hoặc mất, bảng nguồn bánh, chơi tiếp */
+.pl em { font-style:normal; border-radius:6px; padding:0 6px; color:#fff; background:#2E7D46; animation:pop .3s ease-out; } .pl em.down { background:#A8290C; }
+@keyframes pop { from { transform:scale(.5); } }
+.scroll { overflow-x:auto; } .src td, .src th { text-align:right; white-space:nowrap; } .src td:first-child, .src th:first-child { text-align:left; } .src td:last-child { font-weight:800; } .src .best { background:#FFE08A; }
+.tiny { font-size:13px; margin-top:6px; }
+.resume { align-self:flex-start; background:var(--yellow); }
+.seats button { width:104px; }
+/* Trò chuyện */
+.chat { display:flex; flex-direction:column; gap:8px; background:#fff; border:2px solid var(--ink); border-radius:12px; padding:10px; }
+.chat ol { list-style:none; margin:0; padding:0; height:130px; overflow:auto; font-size:14px; overflow-wrap:anywhere; }
+.chat li b { margin-right:6px; }
+.chat form { display:flex; gap:6px; } .chat input { flex:1; min-width:0; border:2px solid var(--ink); border-radius:8px; padding:4px 8px; } .chat form button { padding:3px 10px; }
+.quick { display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; } .quick { scrollbar-width:none; } .quick::-webkit-scrollbar { display:none; }
+.quick button { flex:none; font-size:13px; padding:2px 9px; border-width:1.5px; }
+/* Trong ván: trò chuyện lấp phần còn lại của cột phải */
+.chat-side { flex:1 1 210px; min-height:190px; border-top:3px solid var(--ink); display:flex; }
+.chat-side .chat { flex:1; min-width:0; border:0; border-radius:0; }
+.chat-side .chat ol { flex:1; height:auto; min-height:60px; }
+@media (min-width:761px) { #chatToggle { display:none; } }
+@media (max-width:760px) { .chat-side { flex:none; height:260px; } }
+#chatToggle[data-new]:not([data-new="0"])::after { content:attr(data-new); margin-left:6px; background:#A8290C; color:#fff; border-radius:8px; padding:0 6px; }
+@media (min-width:761px) { .players { flex:0 0 auto; max-height:42%; } .side .guide { flex:0 1 auto; min-height:0; } .chat-side { flex:1 0 200px; } }

@@ -72,6 +72,19 @@ test('rớt mạng: máy đi thay, vào lại đúng ghế; rời hẳn thì th�
   assert.equal(s.rooms.map.get(code).state.players[0].isAI, true);
 });
 
+test('trò chuyện: tới mọi người, giới hạn tốc độ và độ dài, người vào sau xem lại được; chủ phòng chọn trình độ máy', async t => {
+  const s = await up(); t.after(() => s.down());
+  const { all, code } = await room(s, ['An', 'Bình']);
+  all[1].send({ t: 'chat', text: '  <b>chào</b>\u0000 ' + 'x'.repeat(300) }); all[1].send({ t: 'chat', text: 'dồn dập' });
+  const m = await all[0].until(x => x.t === 'chat' && !x.all);
+  assert.equal(m.lines[0].name, 'Bình'); assert.equal(m.lines[0].text.length, 120);
+  const late = await s.client(); late.send({ t: 'join', code, name: 'Chi' });
+  assert.equal((await late.until(x => x.t === 'chat' && x.all)).lines.length, 1);
+  all[1].send({ t: 'level', level: 'hard' }); assert.match((await all[1].until(x => x.t === 'error')).msg, /chủ phòng/);
+  all[0].send({ t: 'level', level: 'constructor' }); all[0].send({ t: 'level', level: 'hard' }); await all[0].until(x => x.t === 'lobby' && x.level === 'hard');
+  all[0].send({ t: 'start' }); assert.ok((await all[0].until(x => x.t === 'begin')).state.players.filter(p => p.isAI).every(p => p.level === 'hard'));
+});
+
 test('hết giờ thì máy đi thay người đang ngồi yên', async t => {
   const s = await up({ turnMs: 60 }); t.after(() => s.down());
   const { all } = await room(s, ['An']); all[0].send({ t: 'start' });

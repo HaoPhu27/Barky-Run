@@ -2,9 +2,10 @@
 import * as THREE from 'three';
 
 const INK = '#2B2A33', FONT = '"Baloo 2","Nunito","Segoe UI",sans-serif';
-const HOME = new THREE.Vector3(-3.5, 0, .35), BOWL = new THREE.Vector3(.5, 0, .35), POUR = new THREE.Vector3(-1.15, 1.35, .35);
-const BINS = { winner: new THREE.Vector3(5.3, .1, 6.3), loser: new THREE.Vector3(7.7, .1, 6.3) };
-const TILE_HOME = { treat: new THREE.Vector3(-8.3, .1, 6.9), mud: new THREE.Vector3(-6.6, .1, 6.9) };
+const S = 1.15; // cỡ các món ở hàng trước, cho dễ cầm trên sân rộng
+const HOME = new THREE.Vector3(-4, 0, .35), BOWL = new THREE.Vector3(.5, 0, .35), POUR = new THREE.Vector3(-1.15, 1.35, .35);
+const BINS = { winner: new THREE.Vector3(6.1, .1, 7.9), loser: new THREE.Vector3(9.1, .1, 7.9) };
+const TILE_HOME = { treat: new THREE.Vector3(-9.8, .1, 8.6), mud: new THREE.Vector3(-7.7, .1, 8.6) };
 const wood = '#B97B45';
 
 export function makeTable({ scene, camera, canvas, host, controls, props, ids, colors, portraits, mat, shadow, textSprite, clearGroup, makeTile, makeBall, spotsG, on }) {
@@ -17,7 +18,7 @@ export function makeTable({ scene, camera, canvas, host, controls, props, ids, c
   const ease = k => k * k * (3 - 2 * k);
   const pickable = (o, kind, id) => { o.userData.pick = { kind, id, o }; pickables.push(o); return o; };
   const plank = (x, z, w, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, .1, d), mat(wood)); m.position.set(x, .05, z); scene.add(shadow(m)); };
-  plank(-7.45, 6.95, 3.9, 2.5); plank(-.85, 7, 8.8, 2.9); plank(6.5, 7, 5.2, 3.3); plank(.5, -1.15, 4.6, .9);
+  plank(-8.75, 8.85, 4.4, 3); plank(-1.1, 8.85, 10.3, 3.2); plank(7.6, 8.85, 6.5, 3.8); plank(.5, -1.15, 4.6, .9);
   const label = (text, x, y, z, height = .42) => { const s = textSprite(text, { height }); s.position.set(x, y, z); scene.add(s); return s; };
 
   /* ---- Xô và bát ---- */
@@ -64,7 +65,9 @@ export function makeTable({ scene, camera, canvas, host, controls, props, ids, c
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
     const g = new THREE.Group(), side = mat('#F3E9CF');
     const deck = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1, 2.02), [side, side, mat('#fff', { map }), side, side, side]);
-    g.add(deck); g.position.set(-4.25 + i * 1.7, .12, 7); g.rotation.x = .16; scene.add(shadow(g)); pickable(g, 'ticket', id);
+    // Mặt trên một nhóm, năm mặt còn lại gộp quanh nó: 3 lệnh vẽ thay vì 6.
+    deck.geometry.clearGroups(); deck.geometry.addGroup(0, 12, 0); deck.geometry.addGroup(12, 6, 2); deck.geometry.addGroup(18, 18, 0);
+    g.add(deck); g.position.set(-5.06 + i * 1.98, .12, 8.85); g.scale.setScalar(S); g.rotation.x = .16; scene.add(shadow(g)); pickable(g, 'ticket', id);
     images[id] = new Image(); images[id].onload = () => { cards[id].key = ''; if (last) sync(last); }; 
     cards[id] = { g, deck, c, map, key: '', lift: 0 };
     images[id].src = portraits[id];
@@ -81,13 +84,13 @@ export function makeTable({ scene, camera, canvas, host, controls, props, ids, c
   function takeCard(id, ms) {
     const src = cards[id].deck, m = new THREE.Mesh(src.geometry, src.material); m.scale.y = .05; scene.add(m);
     const p = cards[id].g.position;
-    tween(ms, k => { m.position.set(p.x, .4 + k * 3.2, p.z - k * .6); m.rotation.x = .16 + k * .7; m.scale.set(1 - k * .7, .05, 1 - k * .7); }).then(() => scene.remove(m));
+    tween(ms, k => { m.position.set(p.x, .4 + k * 3.2, p.z - k * .6); m.rotation.x = .16 + k * .7; m.scale.set(S * (1 - k * .7), .05, S * (1 - k * .7)); }).then(() => scene.remove(m));
   }
 
   /* ---- Tấm đặt đường ---- */
   const tokens = {};
-  ['treat', 'mud'].forEach(side => { const g = makeTile(side); g.position.copy(TILE_HOME[side]); scene.add(shadow(g)); tokens[side] = pickable(g, 'tile', side); });
-  label('Tiến 1 ô', -8.3, .35, 7.95, .4); label('Lùi 1 ô', -6.6, .35, 7.95, .4);
+  ['treat', 'mud'].forEach(side => { const g = makeTile(side); g.position.copy(TILE_HOME[side]); g.scale.setScalar(S); scene.add(shadow(g)); tokens[side] = pickable(g, 'tile', side); });
+  label('Tiến 1 ô', -9.8, .35, 9.9, .5); label('Lùi 1 ô', -7.7, .35, 9.9, .5);
 
   /* ---- Phiếu dự đoán ---- */
   const bins = {}, binLabels = new THREE.Group(); scene.add(binLabels);
@@ -101,7 +104,7 @@ export function makeTable({ scene, camera, canvas, host, controls, props, ids, c
     const g = new THREE.Group(), base = new THREE.Mesh(new THREE.CylinderGeometry(.44, .44, .12, 28), mat(colors[id])); base.position.y = .06;
     const inner = new THREE.Mesh(new THREE.CircleGeometry(.36, 28), mat('#FBFCF5')); inner.rotation.x = -Math.PI / 2; inner.position.y = .125;
     const face = new THREE.Mesh(new THREE.PlaneGeometry(.7, .55), new THREE.MeshBasicMaterial({ map, transparent: true })); face.rotation.x = -Math.PI / 2; face.position.y = .13;
-    g.add(base, inner, face); g.userData.home = new THREE.Vector3(4.55 + i * .97, .1, 8); g.position.copy(g.userData.home); scene.add(shadow(g)); chips[id] = pickable(g, 'bet', id);
+    g.add(base, inner, face); g.userData.home = new THREE.Vector3(5.2 + i * 1.18, .1, 10.05); g.position.copy(g.userData.home); g.scale.setScalar(S); scene.add(shadow(g)); chips[id] = pickable(g, 'bet', id);
   });
 
   /* ---- Đồng bộ ---- */
@@ -111,7 +114,7 @@ export function makeTable({ scene, camera, canvas, host, controls, props, ids, c
     ids.forEach(id => { chips[id].visible = s.hand.includes(id); if (!drag || drag.o !== chips[id]) chips[id].position.copy(chips[id].userData.home); });
     if (!can.bet) chosen = null;
     clearGroup(binLabels);
-    [['winner', 'Về nhất'], ['loser', 'Về bét']].forEach(([k, t]) => { const l = textSprite(`${t}: ${s.bets[k]}`, { height: .44 }); l.position.copy(BINS[k]).setY(1.75); binLabels.add(l); });
+    [['winner', 'Về nhất'], ['loser', 'Về bét']].forEach(([k, t]) => { const l = textSprite(`${t}: ${s.bets[k]}`, { height: .52 }); l.position.copy(BINS[k]).setY(2); binLabels.add(l); });
   }
   const allowed = p => p.kind === 'roll' ? can.roll : p.kind === 'ticket' ? can.tickets && can.tickets.includes(p.id) : p.kind === 'tile' ? can.tile : p.kind === 'bet' ? can.bet && chips[p.id].visible : p.kind === 'bin' ? !!chosen : true;
 
@@ -128,7 +131,7 @@ export function makeTable({ scene, camera, canvas, host, controls, props, ids, c
   let drag = null, hover = null;
   const overBowl = p => Math.hypot(p.x - BOWL.x, p.z - BOWL.z) < 1.9;
   const nearest = (p, limit) => { let best = null, d = limit; spotsG.children.forEach(s => { const q = Math.hypot(s.position.x - p.x, s.position.z - p.z); if (q < d) { d = q; best = s.userData.space; } }); return best; };
-  const nearBin = p => Object.keys(BINS).find(k => Math.hypot(BINS[k].x - p.x, BINS[k].z - p.z) < 1.15);
+  const nearBin = p => Object.keys(BINS).find(k => Math.hypot(BINS[k].x - p.x, BINS[k].z - p.z) < 1.55);
 
   host.addEventListener('pointerdown', e => {
     if (e.target !== canvas || e.button) return;
@@ -143,7 +146,7 @@ export function makeTable({ scene, camera, canvas, host, controls, props, ids, c
     drag.moved = true; canvas.style.cursor = 'grabbing';
     if (drag.kind === 'roll') {
       const p = onPlane(e, 1.1); if (!p || primed) return; held = true;
-      const x = THREE.MathUtils.clamp(p.x, -6, 3), z = THREE.MathUtils.clamp(p.z, -2.5, 3); sway = THREE.MathUtils.clamp(sway + (x - drag.at.x) * -.35, -.5, .5); drag.at.set(x, .8, z);
+      const x = THREE.MathUtils.clamp(p.x, -8, 4), z = THREE.MathUtils.clamp(p.z, -3, 3.5); sway = THREE.MathUtils.clamp(sway + (x - drag.at.x) * -.35, -.5, .5); drag.at.set(x, .8, z);
     } else if (drag.kind === 'tile' || drag.kind === 'bet') { const p = onPlane(e, .6); if (p) { drag.at.set(p.x, .6, p.z); drag.o.position.copy(drag.at); } }
   });
   const drop = cancelled => {
@@ -173,7 +176,7 @@ export function makeTable({ scene, camera, canvas, host, controls, props, ids, c
       if (tilt >= 1) { held = false; primed = true; if (!on.roll()) { primed = false; moveBucket(HOME, 0, 260); } }
     }
     ids.forEach(id => { const k = cards[id], up = hover && hover.o === k.g && can.tickets && can.tickets.includes(id) ? .28 : 0; k.lift += (up - k.lift) * Math.min(1, dt * 12); k.g.position.y = .12 + k.lift; if (chosen === id && !drag) chips[id].position.y = .35 + Math.sin(now / 180) * .08; });
-    Object.values(bins).forEach(b => { const s = chosen || (drag && drag.kind === 'bet') ? 1 + Math.sin(now / 160) * .05 : 1; b.scale.setScalar(s); });
+    Object.values(bins).forEach(b => { const s = chosen || (drag && drag.kind === 'bet') ? 1 + Math.sin(now / 160) * .05 : 1; b.scale.setScalar(s * S); });
     if (!held && !primed && tilt === 0) bucket.scale.setScalar(can.roll ? 1 + Math.sin(now / 300) * .02 : 1);
   }
   return { sync, update, pour, release, takeCard, _where: { HOME, BOWL, BINS, TILE_HOME, cards, chips } };

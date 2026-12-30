@@ -53,40 +53,43 @@ function seatsOf(stand, width) {
 
 export function makeCrowd({ scene, props, raw, fit, shadow }) {
   let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const W = 8, seats = [];
+  const W = 6, seats = [];
   const put = (name, x, z, rot) => {
     const o = fit(raw[name].scene.clone(), W, 'x'); // hướng gốc của khán đài là −Z
     const local = seatsOf(o, W);
+    // Khán đài một màu xám nhạt để mắt dồn vào đường đua.
+    o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(/Blue|Red/.test(m.material.name) ? '#9DAFB3' : '#DAD9D0'); } });
     o.position.set(x, 0, z); o.rotation.y = rot; o.updateMatrixWorld(true); scene.add(shadow(o));
-    local.forEach(p => { if (rnd() < .74) seats.push({ p: p.applyMatrix4(o.matrixWorld), yaw: rot + Math.PI }); });
+    local.forEach(p => { if (rnd() < .62) seats.push({ p: p.applyMatrix4(o.matrixWorld), yaw: rot + Math.PI }); });
   };
-  put('stand', -8.3, -9.9, Math.PI); put('standroof', 0, -10.7, Math.PI); put('stand', 8.3, -9.9, Math.PI);
-  put('stand', -13.4, -.6, -Math.PI / 2); put('stand', 13.4, -.6, Math.PI / 2);
+  put('stand', -6.4, -10.2, Math.PI); put('stand', 0, -10.2, Math.PI); put('stand', 6.4, -10.2, Math.PI);
 
   const woman = raw.woman.scene, mix = new THREE.AnimationMixer(woman);
   mix.clipAction(raw.woman.animations.find(a => /SitIdle/.test(a.name))).play(); mix.setTime(.5);
   const hsl = {};
-  const outfit = (shirt, hair, pants) => c => {
+  /* Ít màu, nhạt: ba kiểu áo cho người, ba tông lông cho thú. */
+  const outfit = shirt => c => {
     c.getHSL(hsl, THREE.SRGBColorSpace);
     if (hsl.s < .2) return null;
-    if (hsl.h > .5 && hsl.h < .72) return new THREE.Color(pants);
+    if (hsl.h > .5 && hsl.h < .72) return new THREE.Color('#8D979B');
     if ((hsl.h < .03 || hsl.h > .93) && hsl.s > .4) return new THREE.Color(shirt);
-    if (hsl.h > .12 && hsl.h < .2) return new THREE.Color(hair);
+    if (hsl.h > .12 && hsl.h < .2) return new THREE.Color('#8B7B6B');
     return null;
   };
+  const fur = tone => c => new THREE.Color(tone).lerp(c, .12);
   const human = { height: 1.35, anchor: .4 };
   const cat = raw.cat.scene, dogY = raw.dogyellow.scene, dogB = raw.dogblack.scene;
   const kinds = [
-    ...[['#E4572E', '#E8C766', '#3E5C99'], ['#F2B134', '#5A3A22', '#33415C'], ['#3A86C8', '#2B2A33', '#8A8F7A'], ['#4C9F70', '#A4552B', '#4A4E69'], ['#8E5BA6', '#D9B26F', '#2F4858'], ['#FBFCF5', '#3B2A20', '#7A4C1B']]
-      .map(o => ({ g: bake(woman, { ...human, recolor: outfit(...o) }), w: 2 })),
-    { g: bake(cat, { height: .85, yaw: -Math.PI / 2 }), w: 2 },
-    { g: bake(cat, { height: .8, yaw: -Math.PI / 2, recolor: c => (c.getHSL(hsl).s < .3 ? new THREE.Color('#E39A4C') : null) }), w: 2 },
-    { g: bake(dogY, { height: .85, yaw: Math.PI / 2 }), w: 2 }, { g: bake(dogB, { height: .9, yaw: -Math.PI / 2 }), w: 2 }
+    ...['#F1ECDD', '#BFD0D2', '#D9C9AE'].map(o => ({ g: bake(woman, { ...human, recolor: outfit(o) }), w: 3 })),
+    { g: bake(cat, { height: .85, yaw: -Math.PI / 2, recolor: fur('#A9A49A') }), w: 1 },
+    { g: bake(dogY, { height: .85, yaw: Math.PI / 2, recolor: fur('#D2BE9A') }), w: 1 }, { g: bake(dogB, { height: .9, yaw: -Math.PI / 2, recolor: fur('#8F8880') }), w: 1 }
   ];
   const bag = kinds.flatMap((k, i) => Array(k.w).fill(i)), groups = kinds.map(() => []);
+  // Xáo chỗ ngồi để khi mức nhẹ chỉ hiện một nửa, khán giả vẫn rải đều các khán đài.
+  for (let i = seats.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [seats[i], seats[j]] = [seats[j], seats[i]]; }
   seats.forEach(s => groups[bag[Math.floor(rnd() * bag.length)]].push({ ...s, phase: rnd() * 6.28, rate: .8 + rnd() * .5, turn: (rnd() - .5) * .5 }));
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .9 });
-  const meshes = groups.map((list, i) => { const m = new THREE.InstancedMesh(kinds[i].g, material, Math.max(1, list.length)); m.count = list.length; m.castShadow = true; m.frustumCulled = false; scene.add(m); return m; });
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  const meshes = groups.map((list, i) => { const m = new THREE.InstancedMesh(kinds[i].g, material, Math.max(1, list.length)); m.count = list.length; m.frustumCulled = false; /* khán giả ở xa, không cần đổ bóng */ scene.add(m); return m; });
 
   let energy = 0; const o = new THREE.Object3D(), calm = matchMedia('(prefers-reduced-motion: reduce)');
   const update = (now, dt) => {
@@ -101,5 +104,7 @@ export function makeCrowd({ scene, props, raw, fit, shadow }) {
       meshes[i].instanceMatrix.needsUpdate = true;
     });
   };
-  return { update, cheer: x => { energy = Math.max(energy, x); }, size: seats.length };
+  update(0, 0);
+  const show = part => meshes.forEach((m, i) => { m.count = Math.ceil(groups[i].length * part); });
+  return { update, show, cheer: x => { energy = Math.max(energy, x); }, size: seats.length };
 }
